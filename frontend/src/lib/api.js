@@ -5,10 +5,10 @@
  * - Sets "Authorization: Bearer <token>" on EVERY request
  * - Does NOT set Content-Type manually for FormData (browser sets boundary)
  * - On 401: clears token and redirects to /login with session expired message
- * - Reads VITE_API_URL, default http://localhost:8000
+ * - Reads VITE_API_URL, default http://139.84.218.33
  */
 
-const API_BASE = import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+const API_BASE = import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || 'http://139.84.218.33';
 const TOKEN_KEY = 'taxsaathi_token';
 const USER_KEY = 'taxsaathi_user';
 const FIRM_KEY = 'taxsaathi_firm';
