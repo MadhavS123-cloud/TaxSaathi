@@ -92,6 +92,9 @@ Set these in Render Dashboard:
 1. **DATABASE_URL**: Your Neon PostgreSQL connection string (falls back to SQLite if omitted)
 2. **GROQ_API_KEY**: Your Groq API key
 3. **FRONTEND_URL** (optional): Your frontend deployment URL
+4. **BREVO_API_KEY**: Brevo transactional API key (client notes are sent over HTTPS)
+5. **EMAIL_FROM**: Verified Brevo sender address, used as the From address
+6. **EMAIL_FROM_NAME** (optional): Sender name. Defaults to TaxSaathi
 
 ### Deploy
 
