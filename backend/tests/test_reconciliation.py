@@ -52,6 +52,46 @@ def test_invoice_csv_invoice_number_sets_reference(tmp_path):
     assert records[0].source == SourceType.INVOICE
 
 
+def test_gst_register_headers_use_net_payable(tmp_path):
+    path = _write_csv(tmp_path, "invoices.csv", [
+        {
+            "invoice_no": "INV-9",
+            "invoice_date": "2024-03-10",
+            "party_name": "Mehta Stores",
+            "type": "Sales",
+            "gstin": "27AAAAA0000A1Z5",
+            "taxable_value": "10000.00",
+            "gst_rate_pct": "18",
+            "gst_amount": "1800.00",
+            "tds_rate_pct": "10",
+            "tds_amount": "1000.00",
+            "invoice_total": "11800.00",
+            "net_payable": "10800.00",
+        },
+    ])
+    records, warnings = load_invoice_records_from_table(path)
+    assert warnings == []
+    assert records[0].reference == "INV-9"
+    assert records[0].txn_date == date(2024, 3, 10)
+    assert records[0].party_name == "Mehta Stores"
+    assert records[0].amount == Decimal("10800.00")
+
+
+def test_invoice_total_used_when_net_payable_absent(tmp_path):
+    path = _write_csv(tmp_path, "invoices.csv", [
+        {
+            "invoice_no": "INV-10",
+            "invoice_date": "10/03/2024",
+            "party_name": "Mehta Stores",
+            "invoice_total": "11800.00",
+        },
+    ])
+    records, warnings = load_invoice_records_from_table(path)
+    assert warnings == []
+    assert records[0].amount == Decimal("11800.00")
+    assert records[0].txn_date == date(2024, 3, 10)
+
+
 def test_missing_invoice_number_column_warns(tmp_path):
     path = _write_csv(tmp_path, "invoices.csv", [
         {"date": "2024-03-10", "amount": "45000.00", "vendor": "Apex Suppliers"},

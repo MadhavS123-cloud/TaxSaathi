@@ -57,9 +57,12 @@ INVOICE_COLUMN_ALIASES = {
         "grand total",
         "invoice amount",
         "amount (inr)",
+        # Bank credits match the cash due after TDS, then the gross bill.
+        "net payable",
+        "invoice total",
     ],
     "date": ["date", "invoice date", "bill date"],
-    "party_name": ["vendor", "supplier", "party", "vendor name", "supplier name"],
+    "party_name": ["vendor", "supplier", "party", "vendor name", "supplier name", "party name"],
     "narration": ["description", "particulars", "remarks"],
 }
 
@@ -68,11 +71,17 @@ NO_INVOICE_REFERENCE_COLUMN = (
 )
 
 
+def _header_key(name: str) -> str:
+    """Compare headers ignoring case, underscores, and extra spaces."""
+    return " ".join(str(name).lower().replace("_", " ").split())
+
+
 def _find_column(df: pd.DataFrame, aliases: list[str]) -> Optional[str]:
-    lower_cols = {c.lower().strip(): c for c in df.columns}
+    lower_cols = {_header_key(c): c for c in df.columns}
     for alias in aliases:
-        if alias in lower_cols:
-            return lower_cols[alias]
+        key = _header_key(alias)
+        if key in lower_cols:
+            return lower_cols[key]
     return None
 
 
