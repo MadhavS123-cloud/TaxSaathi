@@ -1,6 +1,6 @@
 # Quick Run Commands - TaxSaathi
 
-Live HTTP routes are documented in [API_CONTRACT.md](API_CONTRACT.md). Run these commands from the repo root unless a block already `cd`s.
+The frontend client is `frontend/src/lib/api.js`. Run these commands from the repo root unless a block already `cd`s.
 
 ## Backend
 

@@ -1,6 +1,6 @@
 # TaxSaathi Backend-Frontend Integration Guide
 
-The live route contract is [API_CONTRACT.md](API_CONTRACT.md). The frontend client is `frontend/src/lib/api.js`.
+The frontend client is `frontend/src/lib/api.js`.
 
 ## Quick Start
 

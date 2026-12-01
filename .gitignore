@@ -15,5 +15,12 @@ __pycache__/
 # Database files
 backend/taxsaathi.db
 backend/taxsaathi_fallback.db
+data/app.db
+backend/data/app.db
 /data/chroma_db/
 backend/data/chroma_db/chroma.sqlite3
+
+# Runtime uploads and caches
+data/uploads/*
+!data/uploads/.gitkeep
+backend/.pytest_cache/

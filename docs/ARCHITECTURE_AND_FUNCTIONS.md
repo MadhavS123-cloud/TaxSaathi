@@ -1,6 +1,6 @@
 # TaxSaathi - Codebase Notes
 
-The live HTTP contract is [API_CONTRACT.md](API_CONTRACT.md). The frontend client is `frontend/src/lib/api.js`. Model ids come from `GEMINI_EXTRACT_MODEL` and `GEMINI_ADVISORY_MODEL` (`backend/config.py`). Sections below that still name `src/services/api.ts` or `gemini-3.6-flash` are older notes.
+The frontend client is `frontend/src/lib/api.js`. Model ids come from `backend/config.py`. Sections below that still name `src/services/api.ts` or `gemini-3.6-flash` are older notes.
 
 This document is a file-by-file reference of the **TaxSaathi** codebase.
 
