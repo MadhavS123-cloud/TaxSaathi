@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import BrandLogo from '../ui/BrandLogo';
 import {
   LayoutDashboard,
   UploadCloud,
@@ -37,14 +38,10 @@ export default function Sidebar() {
 
   return (
     <aside className="fixed left-0 top-0 flex h-screen w-[248px] flex-col bg-[#141311] text-[#F4F1EA]">
-      <div className="flex items-center gap-3 px-5 pb-6 pt-6">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#C6A15B] font-serif text-lg text-[#1C1915]">
-          T
-        </div>
-        <div>
-          <h1 className="font-serif text-lg leading-none tracking-wide">TaxSaathi</h1>
-          <p className="mt-1 font-sans text-[9px] uppercase tracking-[0.18em] text-[#9C968A]">Your audit companion</p>
-        </div>
+      <div className="px-5 pb-6 pt-6">
+        <Link to="/app/dashboard" data-cursor="interactive" aria-label="TaxSaathi">
+          <BrandLogo tone="cream" size="sm" />
+        </Link>
       </div>
 
       <p className="px-5 pb-2 font-sans text-[10px] uppercase tracking-[0.2em] text-[#6F6A62]">Workspace</p>

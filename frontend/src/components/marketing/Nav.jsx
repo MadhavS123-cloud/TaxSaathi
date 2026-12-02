@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import PrimaryButton from '../ui/PrimaryButton';
+import BrandLogo from '../ui/BrandLogo';
 
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
@@ -31,11 +32,8 @@ export default function Nav() {
     >
       <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
         {/* Brand */}
-        <Link to="/" className="flex items-center gap-3 group" data-cursor="interactive">
-          <div className="w-8 h-8 bg-ink text-paper flex items-center justify-center font-serif font-bold text-lg rounded-[2px] transition-transform group-hover:scale-105">
-            CA
-          </div>
-          <span className="text-ink font-serif text-lg tracking-wide">TaxSaathi</span>
+        <Link to="/" className="inline-flex group" data-cursor="interactive" aria-label="TaxSaathi home">
+          <BrandLogo tone="ink" size="sm" className="transition-transform group-hover:scale-[1.02]" />
         </Link>
 
         {/* Links */}

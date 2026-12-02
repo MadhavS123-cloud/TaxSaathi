@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api, setToken, setUser, setFirm, isAuthenticated } from '../lib/api';
+import BrandLogo from '../components/ui/BrandLogo';
 
 const cream = '#F3EDE2';
 const muted = '#B7AFA3';
@@ -114,9 +115,8 @@ export default function LoginPage() {
 
       <section className="relative z-10 flex w-full items-center justify-center px-8 py-16 md:w-[45%]">
         <div className="w-full max-w-[380px]">
-          <Link to="/" className="mb-10 flex items-center gap-3" data-cursor="interactive">
-            <span className="flex h-10 w-10 items-center justify-center border font-serif text-lg" style={{ borderColor: gold, color: cream }}>CA</span>
-            <span className="font-serif text-2xl font-light" style={{ color: cream }}>TaxSaathi</span>
+          <Link to="/" className="mb-10 inline-flex" data-cursor="interactive" aria-label="TaxSaathi home">
+            <BrandLogo tone="cream" size="md" />
           </Link>
 
           <div className="mb-8 flex border" style={{ borderColor: 'rgba(201,169,110,0.35)' }}>

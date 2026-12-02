@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion, useInView } from 'framer-motion';
 import { Mic, Scale } from 'lucide-react';
 import StillLife from './StillLife';
+import BrandLogo from '../ui/BrandLogo';
 import { CountUp, GoldLine, Item, Reveal, Stagger, ease, useCalm } from './motion';
 
 const cream = '#F3EDE2';
@@ -42,11 +43,8 @@ function Nav() {
       }}
     >
       <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-6">
-        <Link to="/" className="flex items-center gap-3" data-cursor="interactive">
-          <span className="flex h-8 w-8 items-center justify-center border text-sm font-serif" style={{ borderColor: gold, color: cream }}>
-            CA
-          </span>
-          <span className="font-serif text-lg tracking-wide" style={{ color: cream }}>TaxSaathi</span>
+        <Link to="/" className="inline-flex" data-cursor="interactive" aria-label="TaxSaathi home">
+          <BrandLogo tone="cream" size="sm" />
         </Link>
         <nav className="hidden items-center gap-8 md:flex">
           {[
@@ -575,7 +573,7 @@ function Close() {
         </button>
       </Reveal>
       <footer className="flex flex-col justify-between gap-4 border-t py-8 sm:flex-row" style={{ borderColor: 'rgba(201,169,110,0.22)' }}>
-        <p className="font-serif" style={{ color: cream }}>TaxSaathi</p>
+        <BrandLogo tone="cream" size="sm" />
         <p className="text-sm" style={{ color: muted }}>
           A pre-accounting desk. A CA reviews every output.
         </p>

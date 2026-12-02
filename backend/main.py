@@ -49,7 +49,10 @@ app = FastAPI(
 )
 
 # CORS
-_DEFAULT_PROD_ORIGIN = "https://tax-saathi-gamma.vercel.app"
+_DEFAULT_PROD_ORIGINS = [
+    "https://tax-saathi-gamma.vercel.app",
+    "http://139.84.218.33",
+]
 _DEFAULT_DEV_ORIGINS = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
@@ -60,9 +63,7 @@ _DEFAULT_DEV_ORIGINS = [
 _env_origins_raw = os.getenv("CORS_ALLOWED_ORIGINS", "")
 _extra_origins = [o.strip() for o in _env_origins_raw.split(",") if o.strip()]
 
-allowed_origins = [_DEFAULT_PROD_ORIGIN] + _extra_origins
-if IS_DEV:
-    allowed_origins = list(dict.fromkeys(allowed_origins + _DEFAULT_DEV_ORIGINS))
+allowed_origins = list(dict.fromkeys(_DEFAULT_PROD_ORIGINS + _DEFAULT_DEV_ORIGINS + _extra_origins))
 
 app.add_middleware(
     CORSMiddleware,

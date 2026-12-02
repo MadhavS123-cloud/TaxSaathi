@@ -1,17 +1,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import BrandLogo from '../ui/BrandLogo';
 
 export default function Footer() {
   return (
     <footer className="bg-paper pb-8 pt-16 px-6 relative z-10">
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-[1fr_auto_auto] gap-12 md:gap-24">
         <div className="flex flex-col gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-6 h-6 bg-ink text-paper flex items-center justify-center font-serif font-bold text-sm rounded-sm">
-              CA
-            </div>
-            <span className="text-ink font-serif tracking-wide">TaxSaathi</span>
-          </div>
+          <Link to="/" className="inline-flex" aria-label="TaxSaathi home">
+            <BrandLogo tone="ink" size="sm" />
+          </Link>
           <p className="text-sm font-sans text-ink-muted max-w-[200px]">
             The intelligent workspace for modern tax professionals.
           </p>
