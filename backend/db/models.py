@@ -15,7 +15,7 @@ Additional models for complete functionality:
 - activities (activity feed logs)
 """
 
-from datetime import datetime
+from datetime import datetime, timezone
 import uuid
 
 from sqlalchemy import (
@@ -25,6 +25,10 @@ from sqlalchemy import (
 from sqlalchemy.orm import relationship
 
 from .session import Base
+
+
+def utcnow():
+    return datetime.now(timezone.utc)
 
 
 def generate_uuid():
@@ -58,6 +62,29 @@ class User(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
     firm = relationship("Firm", back_populates="users")
+    refresh_tokens = relationship(
+        "RefreshToken",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        foreign_keys="RefreshToken.user_id",
+    )
+
+
+class RefreshToken(Base):
+    """Persisted, revocable refresh sessions. The cookie stores the raw token; only the SHA-256 hash is saved."""
+
+    __tablename__ = "refresh_tokens"
+    __table_args__ = {"extend_existing": True}
+
+    id = Column(String, primary_key=True, default=generate_uuid)
+    user_id = Column(String, ForeignKey("users.id"), nullable=False, index=True)
+    token_hash = Column(String(64), nullable=False, unique=True, index=True)
+    expires_at = Column(DateTime(timezone=True), nullable=False, index=True)
+    revoked_at = Column(DateTime(timezone=True), nullable=True)
+    replaced_by_id = Column(String, ForeignKey("refresh_tokens.id"), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+    user = relationship("User", back_populates="refresh_tokens", foreign_keys=[user_id])
 
 
 class Client(Base):

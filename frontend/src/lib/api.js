@@ -1,39 +1,139 @@
 /**
  * src/lib/api.js - Centralized API client for TaxSaathi.
  *
- * - Reads token from localStorage ("taxsaathi_token")
- * - Sets "Authorization: Bearer <token>" on EVERY request
- * - Does NOT set Content-Type manually for FormData (browser sets boundary)
- * - On 401: clears token and redirects to /login with session expired message
+ * Auth:
+ * - Access JWT lives in memory (15 minutes). Sent as Authorization: Bearer.
+ * - Refresh token is an httpOnly cookie set by the backend (7 days). JS cannot read it.
+ * - Requests use credentials: "include" so the refresh cookie is sent to /auth/*.
+ * - taxsaathi_session is a first-party flag cookie matching refresh TTL for route guards.
+ * - User and firm are first-party cookies (display only).
+ * - Silent refresh: before expiry, and once on 401.
  * - Reads VITE_API_URL, default http://139.84.218.33
  */
 
 const API_BASE = import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || 'http://139.84.218.33';
-const TOKEN_KEY = 'taxsaathi_token';
+const SESSION_KEY = 'taxsaathi_session';
 const USER_KEY = 'taxsaathi_user';
 const FIRM_KEY = 'taxsaathi_firm';
+const LEGACY_TOKEN_KEY = 'taxsaathi_token';
+const ACCESS_TTL_SECONDS = 15 * 60;
+const REFRESH_TTL_SECONDS = 7 * 24 * 60 * 60;
+const REFRESH_SKEW_MS = 60 * 1000;
+const PUBLIC_PATHS = new Set(['/auth/login', '/auth/register', '/auth/logout', '/auth/refresh', '/health']);
+
+let accessToken = null;
+let accessTokenExp = 0;
+let refreshInFlight = null;
+let logoutInFlight = false;
+
+// ── Cookie helpers ────────────────────────────────────────────────────────────
+
+function cookieSecureSuffix() {
+  return window.location.protocol === 'https:' ? '; Secure' : '';
+}
+
+function writeCookie(name, value, maxAgeSeconds) {
+  const ttl = Math.max(0, Math.floor(maxAgeSeconds));
+  document.cookie = `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=${ttl}; SameSite=Lax${cookieSecureSuffix()}`;
+}
+
+function readCookie(name) {
+  const prefix = `${name}=`;
+  const parts = document.cookie.split(';');
+  for (let i = 0; i < parts.length; i += 1) {
+    const part = parts[i].trim();
+    if (part.startsWith(prefix)) {
+      return decodeURIComponent(part.slice(prefix.length));
+    }
+  }
+  return null;
+}
+
+function eraseCookie(name) {
+  document.cookie = `${name}=; Path=/; Max-Age=0; SameSite=Lax${cookieSecureSuffix()}`;
+}
+
+function sessionMaxAge() {
+  const expRaw = readCookie(SESSION_KEY);
+  if (!expRaw) return REFRESH_TTL_SECONDS;
+  const ttl = Number(expRaw) - Math.floor(Date.now() / 1000);
+  return ttl > 0 ? ttl : 0;
+}
+
+function jwtExpiryUnix(token) {
+  try {
+    const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+    const payload = JSON.parse(atob(padded));
+    if (typeof payload.exp === 'number') return payload.exp;
+  } catch {
+    // fall through
+  }
+  return Math.floor(Date.now() / 1000) + ACCESS_TTL_SECONDS;
+}
+
+function purgeLegacyLocalStorage() {
+  try {
+    localStorage.removeItem(LEGACY_TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+    localStorage.removeItem(FIRM_KEY);
+  } catch {
+    // private mode / disabled storage
+  }
+}
+
+purgeLegacyLocalStorage();
+
+function rememberSession(refreshExpiresIn) {
+  const ttl = Number(refreshExpiresIn) > 0 ? Number(refreshExpiresIn) : REFRESH_TTL_SECONDS;
+  const exp = Math.floor(Date.now() / 1000) + ttl;
+  writeCookie(SESSION_KEY, String(exp), ttl);
+}
+
+function clearClientAuth() {
+  accessToken = null;
+  accessTokenExp = 0;
+  eraseCookie(SESSION_KEY);
+  eraseCookie(USER_KEY);
+  eraseCookie(FIRM_KEY);
+  eraseCookie(LEGACY_TOKEN_KEY);
+  purgeLegacyLocalStorage();
+}
+
+function postLogout() {
+  if (logoutInFlight) return;
+  logoutInFlight = true;
+  fetch(`${API_BASE}/auth/logout`, {
+    method: 'POST',
+    credentials: 'include',
+  })
+    .catch(() => {})
+    .finally(() => {
+      logoutInFlight = false;
+    });
+}
 
 // ── Token & session storage helpers ──────────────────────────────────────────
 
 export function getToken() {
-  return localStorage.getItem(TOKEN_KEY);
+  return accessToken;
 }
 
-export function setToken(token) {
-  if (token) {
-    localStorage.setItem(TOKEN_KEY, token);
-  }
+export function setToken(token, meta = {}) {
+  if (!token) return;
+  accessToken = token;
+  accessTokenExp = jwtExpiryUnix(token) * 1000;
+  rememberSession(meta.refresh_expires_in);
 }
 
 export function clearToken() {
-  localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem(USER_KEY);
-  localStorage.removeItem(FIRM_KEY);
+  clearClientAuth();
+  postLogout();
 }
 
 export function getUser() {
   try {
-    const raw = localStorage.getItem(USER_KEY);
+    const raw = readCookie(USER_KEY);
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
@@ -42,13 +142,13 @@ export function getUser() {
 
 export function setUser(user) {
   if (user) {
-    localStorage.setItem(USER_KEY, JSON.stringify(user));
+    writeCookie(USER_KEY, JSON.stringify(user), sessionMaxAge() || REFRESH_TTL_SECONDS);
   }
 }
 
 export function getFirm() {
   try {
-    const raw = localStorage.getItem(FIRM_KEY);
+    const raw = readCookie(FIRM_KEY);
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
@@ -57,29 +157,74 @@ export function getFirm() {
 
 export function setFirm(firm) {
   if (firm) {
-    localStorage.setItem(FIRM_KEY, JSON.stringify(firm));
+    writeCookie(FIRM_KEY, JSON.stringify(firm), sessionMaxAge() || REFRESH_TTL_SECONDS);
   }
 }
 
 export function isAuthenticated() {
-  const token = getToken();
-  if (!token) return false;
+  if (accessToken && accessTokenExp > Date.now()) return true;
+  const expRaw = readCookie(SESSION_KEY);
+  if (!expRaw) return false;
+  const exp = Number(expRaw);
+  return Number.isFinite(exp) && exp * 1000 > Date.now();
+}
+
+function applySessionPayload(data) {
+  if (!data || !data.access_token) return null;
+  setToken(data.access_token, { refresh_expires_in: data.refresh_expires_in });
+  if (data.user) setUser(data.user);
+  if (data.firm) setFirm(data.firm);
+  return data.access_token;
+}
+
+async function refreshAccessToken() {
+  if (refreshInFlight) return refreshInFlight;
+  refreshInFlight = (async () => {
+    const response = await fetch(`${API_BASE}/auth/refresh`, {
+      method: 'POST',
+      credentials: 'include',
+    });
+    if (!response.ok) {
+      throw new Error('refresh_failed');
+    }
+    const data = await response.json();
+    const token = applySessionPayload(data);
+    if (!token) throw new Error('refresh_failed');
+    return token;
+  })().finally(() => {
+    refreshInFlight = null;
+  });
+  return refreshInFlight;
+}
+
+export async function ensureAccessToken() {
+  if (accessToken && accessTokenExp - Date.now() > REFRESH_SKEW_MS) {
+    return accessToken;
+  }
+  if (accessToken && accessTokenExp > Date.now()) {
+    try {
+      return await refreshAccessToken();
+    } catch {
+      return accessToken;
+    }
+  }
+  if (!isAuthenticated()) {
+    return null;
+  }
   try {
-    const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-    const payload = JSON.parse(atob(base64));
-    return typeof payload.exp === 'number' && payload.exp * 1000 > Date.now();
+    return await refreshAccessToken();
   } catch {
-    return false;
+    clearClientAuth();
+    return null;
   }
 }
 
 // ── HTTP Core Wrapper ─────────────────────────────────────────────────────────
 
-function authHeaders(isFormData = false) {
-  const token = getToken();
+function jsonHeaders(isFormData = false, token = accessToken) {
   const headers = {};
   if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
+    headers.Authorization = `Bearer ${token}`;
   }
   if (!isFormData) {
     headers['Content-Type'] = 'application/json';
@@ -94,38 +239,62 @@ function handleUnauthorized() {
   }
 }
 
-async function request(method, path, body = null, isFormData = false) {
+async function parseError(response) {
+  let detail = `Request failed (${response.status})`;
+  try {
+    const err = await response.json();
+    detail = err.detail || err.message || detail;
+  } catch {
+    // ignore JSON parse failure
+  }
+  return detail;
+}
+
+async function rawFetch(method, path, body, isFormData, token) {
   const url = `${API_BASE}${path}`;
   const options = {
     method,
-    headers: authHeaders(isFormData),
+    credentials: 'include',
+    headers: jsonHeaders(isFormData, token),
   };
   if (body !== null) {
     options.body = isFormData ? body : JSON.stringify(body);
   }
-
-  let response;
   try {
-    response = await fetch(url, options);
-  } catch (networkErr) {
+    return await fetch(url, options);
+  } catch {
     throw new Error(`Cannot reach backend at ${API_BASE}. Is the backend running?`);
   }
+}
 
-  const signingIn = path === '/auth/login' || path === '/auth/register';
-  if (response.status === 401 && !signingIn) {
-    handleUnauthorized();
-    throw new Error('Session expired, please sign in again.');
+async function request(method, path, body = null, isFormData = false) {
+  const publicPath = PUBLIC_PATHS.has(path);
+  if (!publicPath) {
+    const token = await ensureAccessToken();
+    if (!token) {
+      handleUnauthorized();
+      throw new Error('Session expired, please sign in again.');
+    }
+  }
+
+  let response = await rawFetch(method, path, body, isFormData, accessToken);
+
+  if (response.status === 401 && !publicPath) {
+    try {
+      const token = await refreshAccessToken();
+      response = await rawFetch(method, path, body, isFormData, token);
+    } catch {
+      handleUnauthorized();
+      throw new Error('Session expired, please sign in again.');
+    }
+    if (response.status === 401) {
+      handleUnauthorized();
+      throw new Error('Session expired, please sign in again.');
+    }
   }
 
   if (!response.ok) {
-    let detail = `Request failed (${response.status})`;
-    try {
-      const err = await response.json();
-      detail = err.detail || err.message || detail;
-    } catch {
-      // ignore JSON parse failure
-    }
-    throw new Error(detail);
+    throw new Error(await parseError(response));
   }
 
   if (response.status === 204) return null;
@@ -137,11 +306,30 @@ async function request(method, path, body = null, isFormData = false) {
 export const api = {
   // Auth
   auth: {
-    register: (name, email, password, firmName) =>
-      request('POST', '/auth/register', { name, email, password, firm_name: firmName }),
+    register: async (name, email, password, firmName) => {
+      const data = await request('POST', '/auth/register', { name, email, password, firm_name: firmName });
+      applySessionPayload(data);
+      return data;
+    },
 
-    login: (email, password) =>
-      request('POST', '/auth/login', { email, password }),
+    login: async (email, password) => {
+      const data = await request('POST', '/auth/login', { email, password });
+      applySessionPayload(data);
+      return data;
+    },
+
+    logout: async () => {
+      clearClientAuth();
+      try {
+        await request('POST', '/auth/logout');
+      } catch {
+        // cookie already cleared client-side
+      }
+    },
+
+    refresh: () => refreshAccessToken(),
+
+    me: () => request('GET', '/auth/me'),
   },
 
   // Health
@@ -180,9 +368,23 @@ export const api = {
     },
     list: (caseId) => request('GET', `/cases/${caseId}/documents`),
     file: async (caseId, docId) => {
-      const response = await fetch(`${API_BASE}/cases/${caseId}/documents/${docId}/file`, {
-        headers: authHeaders(true),
+      await ensureAccessToken();
+      let response = await fetch(`${API_BASE}/cases/${caseId}/documents/${docId}/file`, {
+        credentials: 'include',
+        headers: jsonHeaders(true, accessToken),
       });
+      if (response.status === 401) {
+        try {
+          const token = await refreshAccessToken();
+          response = await fetch(`${API_BASE}/cases/${caseId}/documents/${docId}/file`, {
+            credentials: 'include',
+            headers: jsonHeaders(true, token),
+          });
+        } catch {
+          handleUnauthorized();
+          throw new Error('Session expired, please sign in again.');
+        }
+      }
       if (response.status === 401) {
         handleUnauthorized();
         throw new Error('Session expired, please sign in again.');

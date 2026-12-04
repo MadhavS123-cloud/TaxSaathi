@@ -48,7 +48,7 @@ app = FastAPI(
     openapi_url=_openapi_url,
 )
 
-# CORS
+# CORS — credentials (cookie auth) require an explicit origin list, never "*".
 _DEFAULT_PROD_ORIGINS = [
     "https://tax-saathi-gamma.vercel.app",
     "http://139.84.218.33",

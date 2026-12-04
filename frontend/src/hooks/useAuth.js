@@ -1,5 +1,8 @@
 /**
  * src/hooks/useAuth.js - Re-exports session helpers from src/lib/api.js.
+ *
+ * getToken() returns the in-memory access JWT (not the httpOnly refresh cookie).
+ * isAuthenticated() is true while the access token or session flag is valid.
  */
 export {
   getToken,

@@ -1,7 +1,8 @@
+import { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import AppLayout from './components/layout/AppLayout';
 import CustomCursor from './components/ui/CustomCursor';
-import { isAuthenticated } from './lib/api';
+import { ensureAccessToken, isAuthenticated } from './lib/api';
 
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
@@ -19,14 +20,23 @@ import NotFoundPage, { DeskNotFound } from './pages/NotFoundPage';
 /**
  * ProtectedRoute — guards all /app/* routes.
  *
- * Checks isAuthenticated() which decodes the JWT exp claim client-side.
- * An expired or missing token redirects immediately to /login.
- * The backend still validates the JWT on every request.
+ * Session cookie for a fast check, then silent refresh of the in-memory access token.
  */
 function ProtectedRoute({ children }) {
-  if (!isAuthenticated()) {
-    return <Navigate to="/login" replace />;
-  }
+  const [state, setState] = useState(() => (isAuthenticated() ? 'checking' : 'guest'));
+
+  useEffect(() => {
+    let cancelled = false;
+    ensureAccessToken().then((token) => {
+      if (!cancelled) setState(token ? 'ok' : 'guest');
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (state === 'checking') return null;
+  if (state !== 'ok') return <Navigate to="/login" replace />;
   return <>{children}</>;
 }
 

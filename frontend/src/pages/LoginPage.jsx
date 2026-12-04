@@ -54,7 +54,7 @@ export default function LoginPage() {
     setAuthLoading(true);
     try {
       const result = await api.auth.login(email, password);
-      setToken(result.access_token);
+      setToken(result.access_token, { refresh_expires_in: result.refresh_expires_in });
       setUser(result.user);
       setFirm(result.firm);
       navigate('/app/dashboard', { replace: true });
@@ -75,7 +75,7 @@ export default function LoginPage() {
     setAuthLoading(true);
     try {
       const result = await api.auth.register(name, email, password, firmName);
-      setToken(result.access_token);
+      setToken(result.access_token, { refresh_expires_in: result.refresh_expires_in });
       setUser(result.user);
       setFirm(result.firm);
       navigate('/app/dashboard', { replace: true });
