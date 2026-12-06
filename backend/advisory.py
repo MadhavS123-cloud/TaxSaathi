@@ -292,6 +292,8 @@ def hybrid_retrieve(
     query_for_embedding = (semantic_query or "").strip() or original_query.strip()
     embedder = LocalChromaEmbedder()
     dense_candidates: Dict[str, Tuple[str, Dict[str, Any], float, int]] = {}
+    measured_dense_ids: Set[str] = set()
+    exact_section_ids: Set[str] = set()
 
     try:
         q_emb = embedder.embed_query(query_for_embedding)
@@ -311,6 +313,8 @@ def hybrid_retrieve(
                     continue
                 sim = max(0.0, 1.0 - float(dist))
                 dense_candidates[cid] = (doc_text, dict(meta), sim, rank)
+                if "distances" in dense_res:
+                    measured_dense_ids.add(cid)
     except Exception as e:
         logger.warning("Dense retrieval error: %s", e)
 
@@ -327,6 +331,7 @@ def hybrid_retrieve(
                 for idx, (cid, doc_text, meta) in enumerate(zip(sec_res["ids"], sec_res["documents"], sec_res["metadatas"]), start=1):
                     if _is_repealed_act(meta.get("act", "")):
                         continue
+                    exact_section_ids.add(cid)
                     if cid not in dense_candidates:
                         dense_candidates[cid] = (doc_text, dict(meta), 0.95, idx)
         except Exception as e:
@@ -392,6 +397,8 @@ def hybrid_retrieve(
         meta_out = dict(meta)
         meta_out["chunk_id"] = cid
         meta_out["dense_similarity"] = dense_sim
+        meta_out["measured_dense_similarity"] = dense_sim if cid in measured_dense_ids else None
+        meta_out["exact_section_lookup"] = cid in exact_section_ids
         meta_out["bm25_score"] = bm25_score
         meta_out["rrf_score"] = rrf
 
@@ -818,7 +825,20 @@ def ask_tax_copilot(query: str, top_k: int = 6) -> Dict[str, Any]:
         f"Citations={len(ca_response.citations)}"
     )
 
-    return _build_return_payload(clean_query, answer_text, ca_response, legacy_citation_strings)
+    payload = _build_return_payload(clean_query, answer_text, ca_response, legacy_citation_strings)
+    try:
+        payload["retrieval_results"] = [
+            {
+                "chunk_id": doc.metadata["chunk_id"],
+                "measured_dense_similarity": doc.metadata.get("measured_dense_similarity"),
+                "exact_section_lookup": doc.metadata.get("exact_section_lookup", False),
+            }
+            for doc in retrieved_docs
+        ]
+    except Exception:
+        logger.exception("Could not collect advisory confidence evidence")
+        payload["retrieval_results"] = None
+    return payload
 
 
 def _build_return_payload(

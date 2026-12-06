@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { api } from '../../lib/api';
 import StatusTag from '../ui/StatusTag';
-import ConfidenceBar from '../ui/ConfidenceBar';
+import ConfidenceBadge from './ConfidenceBadge';
 import { BookOpen, FolderKanban, Mic, Square } from 'lucide-react';
 import { useVoiceRecorder } from '../../lib/useVoiceRecorder';
 
@@ -89,6 +89,8 @@ const AdvisoryChat = ({ initialCaseId = null }) => {
         timestamp: new Date(),
         citations: response.citations || [],
         confidence: response.confidence || 0.5,
+        confidenceLevel: response.confidence_level,
+        confidenceReason: response.confidence_reason,
         isLowConfidence: response.is_low_confidence || false,
         notes: response.notes,
       };
@@ -230,8 +232,13 @@ const AdvisoryChat = ({ initialCaseId = null }) => {
                 </div>
               )}
 
-              {/* Confidence Score */}
-              {msg.confidence !== undefined && msg.type === 'assistant' && (
+              {msg.type === 'assistant' && msg.confidenceLevel && (
+                <div className="mt-3">
+                  <ConfidenceBadge level={msg.confidenceLevel} reason={msg.confidenceReason} />
+                </div>
+              )}
+
+              {msg.type === 'assistant' && msg.confidenceLevel === undefined && msg.confidence !== undefined && (
                 <div className="mt-3 pt-2.5 border-t border-hairline/50 flex items-center justify-between text-xs font-mono text-ink-muted">
                   <span>Confidence: {Math.round(msg.confidence * 100)}%</span>
                   {msg.isLowConfidence && (

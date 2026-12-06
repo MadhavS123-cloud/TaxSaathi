@@ -1,6 +1,6 @@
 """Single advisory contract. Routes import these models; do not duplicate them."""
 
-from typing import List, Optional
+from typing import List, Literal, Optional
 from pydantic import BaseModel, Field
 
 DEFAULT_TOP_K = 7
@@ -38,6 +38,8 @@ class AdvisoryResponse(BaseModel):
     answer: str
     citations: List[Citation] = Field(default_factory=list)
     confidence: float = Field(default=0.5, ge=0.0, le=1.0)
+    confidence_level: Literal["High", "Medium", "Low"] | None = None
+    confidence_reason: str | None = None
     is_low_confidence: bool = False
     notes: Optional[str] = None
 

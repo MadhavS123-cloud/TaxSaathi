@@ -15,6 +15,7 @@ from dependencies.auth import get_current_user
 from db.session import get_db
 from db.models import ChatMessage, User
 from advisory import ask_tax_copilot
+from confidence import compute_confidence
 from schemas.advisory import AdvisoryRequest, AdvisoryResponse, Citation
 
 router = APIRouter(tags=["Advisory"])
@@ -134,11 +135,26 @@ async def ask_advisory(
         except Exception as persist_err:
             logger.warning("Failed to persist chat messages: %s", persist_err)
 
+        confidence_level = None
+        confidence_reason = None
+        try:
+            confidence_level, confidence_reason = compute_confidence(
+                result.get("retrieval_results"),
+                {
+                    "is_corpus_verified": is_verified,
+                    "citations": citations,
+                },
+            )
+        except Exception:
+            logger.exception("Could not compute advisory confidence")
+
         return AdvisoryResponse(
             query=query_text,
             answer=answer_text,
             citations=citations,
             confidence=confidence,
+            confidence_level=confidence_level,
+            confidence_reason=confidence_reason,
             is_low_confidence=is_low_confidence,
             notes=notes,
             response_mode=response_mode,
