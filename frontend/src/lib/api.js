@@ -432,6 +432,10 @@ export const api = {
     },
   },
 
+  askData: {
+    ask: (question) => request('POST', '/api/ask-data', { question }),
+  },
+
   // Advisory RAG
   advisory: {
     ask: (question, caseId = null, topK = 7) =>

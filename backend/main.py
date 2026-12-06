@@ -13,6 +13,7 @@ from routes.cases import router as cases_router
 from routes.documents import router as documents_router
 from routes.reconciliation import router as reconciliation_router
 from routes.itc import router as itc_router
+from routes.ask_data import router as ask_data_router
 from routes.advisory import router as advisory_router
 from routes.dashboard import router as dashboard_router
 from routes.roi import router as roi_router
@@ -82,6 +83,7 @@ app.include_router(cases_router)
 app.include_router(documents_router)
 app.include_router(reconciliation_router)
 app.include_router(itc_router)
+app.include_router(ask_data_router)
 app.include_router(advisory_router)
 app.include_router(dashboard_router)
 app.include_router(roi_router)
