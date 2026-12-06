@@ -17,6 +17,7 @@ from routes.ask_data import router as ask_data_router
 from routes.advisory import router as advisory_router
 from routes.dashboard import router as dashboard_router
 from routes.roi import router as roi_router
+from routes.deadlines import router as deadlines_router
 from routes.activities import router as activities_router
 from routes.review import router as review_router
 from routes.extract import router as extract_router
@@ -87,6 +88,7 @@ app.include_router(ask_data_router)
 app.include_router(advisory_router)
 app.include_router(dashboard_router)
 app.include_router(roi_router)
+app.include_router(deadlines_router)
 app.include_router(activities_router)
 app.include_router(review_router)
 app.include_router(extract_router)

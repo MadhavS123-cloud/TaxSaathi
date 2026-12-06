@@ -1,0 +1,92 @@
+{
+  "rules": [
+    {
+      "id": "gstr-1",
+      "name": "GSTR-1 monthly",
+      "form": "GSTR-1",
+      "category": "GST",
+      "frequency": "monthly",
+      "due_day": 11,
+      "source_note": "VERIFY before use",
+      "verified_on": null
+    },
+    {
+      "id": "gstr-3b",
+      "name": "GSTR-3B monthly",
+      "form": "GSTR-3B",
+      "category": "GST",
+      "frequency": "monthly",
+      "due_day": 20,
+      "source_note": "VERIFY before use",
+      "verified_on": null
+    },
+    {
+      "id": "tds-deposit",
+      "name": "TDS deposit",
+      "form": "TDS deposit",
+      "category": "TDS",
+      "frequency": "monthly",
+      "due_day": 7,
+      "due_day_by_month": {
+        "4": 30
+      },
+      "source_note": "Due on the 7th of the next month; March deposits are due 30 April. VERIFY.",
+      "verified_on": null
+    },
+    {
+      "id": "tds-return",
+      "name": "TDS return quarterly",
+      "form": "TDS return",
+      "category": "TDS",
+      "frequency": "quarterly",
+      "due_dates": [
+        "01-31",
+        "05-31",
+        "07-31",
+        "10-31"
+      ],
+      "source_note": "VERIFY before use",
+      "verified_on": null
+    },
+    {
+      "id": "advance-tax",
+      "name": "Advance tax instalments",
+      "form": "Advance tax",
+      "category": "Income tax",
+      "frequency": "quarterly",
+      "due_dates": [
+        "03-15",
+        "06-15",
+        "09-15",
+        "12-15"
+      ],
+      "source_note": "VERIFY before use",
+      "verified_on": null
+    },
+    {
+      "id": "itr-non-audit",
+      "name": "ITR non-audit",
+      "form": "ITR",
+      "category": "Income tax",
+      "frequency": "annual",
+      "due_dates": [
+        "07-31"
+      ],
+      "source_note": "VERIFY before use",
+      "verified_on": null
+    },
+    {
+      "id": "itr-audit",
+      "name": "ITR audit cases",
+      "form": "ITR",
+      "category": "Income tax",
+      "frequency": "annual",
+      "due_dates": [
+        "10-31"
+      ],
+      "source_note": "VERIFY before use",
+      "verified_on": null
+    }
+  ],
+  "overrides": []
+}

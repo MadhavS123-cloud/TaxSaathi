@@ -341,6 +341,10 @@ export const api = {
     roiSummary: () => request('GET', '/api/roi/summary'),
   },
 
+  deadlines: {
+    list: (days = 30) => request('GET', `/api/deadlines?days=${encodeURIComponent(days)}`),
+  },
+
   // Clients
   clients: {
     list: () => request('GET', '/clients'),

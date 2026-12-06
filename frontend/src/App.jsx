@@ -12,6 +12,7 @@ import UploadPage from './pages/UploadPage';
 import InvoiceReviewPage from './pages/InvoiceReviewPage';
 import Reconciliation from './pages/Reconciliation';
 import ItcCheck from './pages/ItcCheck';
+import Deadlines from './pages/Deadlines';
 import AskData from './pages/AskData';
 import Advisory from './pages/Advisory';
 import Drafts from './pages/Drafts';
@@ -67,6 +68,7 @@ function App() {
           <Route path="extract" element={<UploadPage />} />
           <Route path="reconcile" element={<Reconciliation />} />
           <Route path="itc" element={<ItcCheck />} />
+          <Route path="deadlines" element={<Deadlines />} />
           <Route path="ask-data" element={<AskData />} />
           <Route path="advisory" element={<Advisory />} />
           <Route path="drafts" element={<Drafts />} />

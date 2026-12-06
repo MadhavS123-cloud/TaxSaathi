@@ -7,6 +7,7 @@ import DeskPageHeader from '../components/layout/DeskPageHeader';
 import NewCaseModal from '../components/dashboard/NewCaseModal';
 import NewClientModal from '../components/dashboard/NewClientModal';
 import RoiCard from '../components/dashboard/RoiCard';
+import DueSoonCard from '../components/dashboard/DueSoonCard';
 import { api } from '../lib/api';
 
 function engagementPill(status) {
@@ -179,6 +180,7 @@ export default function DashboardPage() {
       </div>
 
       <RoiCard summary={roiSummary} error={roiSummary === null} />
+      <DueSoonCard />
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
         <section className="rounded-2xl border border-hairline bg-paper-raised p-6">
