@@ -11,7 +11,11 @@ export default function ConfidenceBadge({ level, reason }) {
       className={`inline-flex rounded-full border bg-paper px-2.5 py-1 font-mono text-xs ${colors}`}
       title={reason || undefined}
     >
-      {isLow ? 'Low confidence - verify carefully' : `${level} confidence`}
+      {{
+        High: 'Strongly sourced',
+        Medium: 'Partly sourced',
+        Low: 'Weakly sourced - verify carefully',
+      }[level]}
     </span>
   );
 }
