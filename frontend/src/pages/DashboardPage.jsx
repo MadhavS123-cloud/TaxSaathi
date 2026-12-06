@@ -6,6 +6,7 @@ import PrimaryButton from '../components/ui/PrimaryButton';
 import DeskPageHeader from '../components/layout/DeskPageHeader';
 import NewCaseModal from '../components/dashboard/NewCaseModal';
 import NewClientModal from '../components/dashboard/NewClientModal';
+import RoiCard from '../components/dashboard/RoiCard';
 import { api } from '../lib/api';
 
 function engagementPill(status) {
@@ -36,14 +37,17 @@ export default function DashboardPage() {
   const [isStatusMenuOpen, setIsStatusMenuOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [clearError, setClearError] = useState('');
+  const [roiSummary, setRoiSummary] = useState();
 
   const fetchDashboardData = async () => {
     try {
-      const [casesRes, activitiesRes, summaryRes] = await Promise.all([
+      const [casesRes, activitiesRes, summaryRes, roiRes] = await Promise.all([
         api.cases.list().catch(() => []),
         api.activities.list().catch(() => []),
         api.dashboard.summary().catch(() => null),
+        api.dashboard.roiSummary().catch(() => null),
       ]);
+      setRoiSummary(roiRes);
       setCases(casesRes || []);
       setActivities(activitiesRes || []);
       if (summaryRes) {
@@ -173,6 +177,8 @@ export default function DashboardPage() {
           />
         </div>
       </div>
+
+      <RoiCard summary={roiSummary} error={roiSummary === null} />
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
         <section className="rounded-2xl border border-hairline bg-paper-raised p-6">

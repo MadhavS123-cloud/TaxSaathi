@@ -338,6 +338,7 @@ export const api = {
   // Dashboard
   dashboard: {
     summary: () => request('GET', '/dashboard/summary'),
+    roiSummary: () => request('GET', '/api/roi/summary'),
   },
 
   // Clients

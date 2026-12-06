@@ -6,14 +6,19 @@ from fastapi import APIRouter, UploadFile, File, HTTPException, Depends
 from pydantic import ValidationError
 
 from extract_invoice import extract_real_invoice
-from dependencies.auth import require_jwt_user
+from db.models import User
+from dependencies.auth import get_current_user
+from routes.roi import EXTRACTION_EVENT, record_standalone_run
 from schemas.extraction import ExtractedInvoice
 
 router = APIRouter(prefix="/api", tags=["Extract"])
 
 
-@router.post("/extract", response_model=ExtractedInvoice, dependencies=[Depends(require_jwt_user)])
-async def extract_document(file: UploadFile = File(...)):
+@router.post("/extract", response_model=ExtractedInvoice)
+async def extract_document(
+    file: UploadFile = File(...),
+    current_user: User = Depends(get_current_user),
+):
     if not file.filename:
         raise HTTPException(status_code=400, detail="No file provided.")
 
@@ -40,7 +45,7 @@ async def extract_document(file: UploadFile = File(...)):
                 detail=f"Model output was not valid invoice JSON ({data.get('error')}).",
             )
         try:
-            return ExtractedInvoice.model_validate(data)
+            result = ExtractedInvoice.model_validate(data)
         except ValidationError as e:
             first = e.errors()[0] if e.errors() else {}
             loc = ".".join(str(part) for part in first.get("loc", ()))
@@ -50,6 +55,8 @@ async def extract_document(file: UploadFile = File(...)):
                 status_code=422,
                 detail=f"Extraction did not match the invoice schema ({where}).",
             ) from e
+        record_standalone_run(current_user, EXTRACTION_EVENT)
+        return result
     finally:
         try:
             if os.path.exists(tmp_path):

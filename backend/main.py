@@ -14,6 +14,7 @@ from routes.documents import router as documents_router
 from routes.reconciliation import router as reconciliation_router
 from routes.advisory import router as advisory_router
 from routes.dashboard import router as dashboard_router
+from routes.roi import router as roi_router
 from routes.activities import router as activities_router
 from routes.review import router as review_router
 from routes.extract import router as extract_router
@@ -81,6 +82,7 @@ app.include_router(documents_router)
 app.include_router(reconciliation_router)
 app.include_router(advisory_router)
 app.include_router(dashboard_router)
+app.include_router(roi_router)
 app.include_router(activities_router)
 app.include_router(review_router)
 app.include_router(extract_router)

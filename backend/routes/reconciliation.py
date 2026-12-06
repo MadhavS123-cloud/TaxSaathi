@@ -20,6 +20,7 @@ from reconciliation.reconcile import build_report
 from dependencies.auth import get_current_user
 from db.session import get_db
 from db.models import Case, Document, Reconciliation, User
+from routes.roi import RECONCILIATION_EVENT, record_standalone_run
 
 router = APIRouter(tags=["Reconciliation"])
 
@@ -129,6 +130,7 @@ async def run_reconciliation(
         )
         if invoice_warnings:
             report_dict["warnings"] = invoice_warnings
+        record_standalone_run(current_user, RECONCILIATION_EVENT, report_dict)
         return report_dict
 
     finally:
