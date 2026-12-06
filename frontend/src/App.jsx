@@ -11,6 +11,7 @@ import Cases from './pages/Cases';
 import UploadPage from './pages/UploadPage';
 import InvoiceReviewPage from './pages/InvoiceReviewPage';
 import Reconciliation from './pages/Reconciliation';
+import ItcCheck from './pages/ItcCheck';
 import Advisory from './pages/Advisory';
 import Drafts from './pages/Drafts';
 import AuditLog from './pages/AuditLog';
@@ -64,6 +65,7 @@ function App() {
           {/* /app/extract — standalone upload page; prompts user to pick a case */}
           <Route path="extract" element={<UploadPage />} />
           <Route path="reconcile" element={<Reconciliation />} />
+          <Route path="itc" element={<ItcCheck />} />
           <Route path="advisory" element={<Advisory />} />
           <Route path="drafts" element={<Drafts />} />
           <Route path="approve" element={<ReviewApprove />} />

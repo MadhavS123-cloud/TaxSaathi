@@ -423,6 +423,15 @@ export const api = {
     getCaseReconciliation: (caseId) => request('GET', `/cases/${caseId}/reconcile`),
   },
 
+  itc: {
+    match: (booksFile, gstr2bFile) => {
+      const data = new FormData();
+      data.append('books_file', booksFile);
+      data.append('gstr2b_file', gstr2bFile);
+      return request('POST', '/api/itc/match', data, true);
+    },
+  },
+
   // Advisory RAG
   advisory: {
     ask: (question, caseId = null, topK = 7) =>

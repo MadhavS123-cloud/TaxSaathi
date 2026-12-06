@@ -18,6 +18,7 @@ const NAV_ITEMS = [
   { path: '/app/extract', label: 'Document Upload & OCR', icon: UploadCloud },
   { path: '/app/cases', label: 'Invoice Data Review', icon: FileSearch },
   { path: '/app/reconcile', label: 'Ledger Reconciliation', icon: Scale },
+  { path: '/app/itc', label: 'ITC Check', icon: Scale },
   { path: '/app/reconcile#voice', label: 'Voice Desk', icon: Mic, voice: true },
   { path: '/app/advisory', label: 'Tax Advisory Chat', icon: MessageSquare },
   { path: '/app/drafts', label: 'Client Communication', icon: Users },
