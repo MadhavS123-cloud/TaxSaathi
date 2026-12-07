@@ -449,6 +449,14 @@ export const api = {
     health: () => request('GET', '/api/advisory/health'),
   },
 
+  notice: {
+    draft: (file) => {
+      const form = new FormData();
+      form.append('file', file);
+      return request('POST', '/api/notice/draft', form, true);
+    },
+  },
+
   // Client communication drafts
   drafts: {
     create: (caseId) => request('POST', '/draft', { case_id: caseId }),

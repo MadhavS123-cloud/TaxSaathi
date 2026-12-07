@@ -23,6 +23,7 @@ const NAV_ITEMS = [
   { path: '/app/ask-data', label: 'Ask your data', icon: FileSearch },
   { path: '/app/reconcile#voice', label: 'Voice Desk', icon: Mic, voice: true },
   { path: '/app/advisory', label: 'Tax Advisory Chat', icon: MessageSquare },
+  { path: '/app/notice-reply', label: 'Notice Reply Drafter', icon: FileSearch },
   { path: '/app/drafts', label: 'Client Communication', icon: Users },
   { path: '/app/approve', label: 'Review & Approve', icon: CheckSquare },
   { path: '/app/audit', label: 'Audit Trail', icon: History },

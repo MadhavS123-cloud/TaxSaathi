@@ -21,6 +21,7 @@ from routes.deadlines import router as deadlines_router
 from routes.activities import router as activities_router
 from routes.review import router as review_router
 from routes.extract import router as extract_router
+from routes.notice import router as notice_router
 from routes.draft import router as draft_router
 from routes.communication import router as communication_router
 from routes.voice import router as voice_router
@@ -92,6 +93,7 @@ app.include_router(deadlines_router)
 app.include_router(activities_router)
 app.include_router(review_router)
 app.include_router(extract_router)
+app.include_router(notice_router)
 app.include_router(draft_router)
 app.include_router(communication_router)
 app.include_router(voice_router)

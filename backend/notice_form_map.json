@@ -1,0 +1,42 @@
+[
+  {
+    "pattern": "\\bASMT[\\s\\-\\u2010-\\u2015]*10\\b",
+    "form": "ASMT-10",
+    "act": "CGST Act, 2017",
+    "section": "61",
+    "description": "scrutiny of returns",
+    "verified": false
+  },
+  {
+    "pattern": "\\bASMT[\\s\\-\\u2010-\\u2015]*13\\b",
+    "form": "ASMT-13",
+    "act": "CGST Act, 2017",
+    "section": "62",
+    "description": "assessment of non-filers",
+    "verified": false
+  },
+  {
+    "pattern": "\\bDRC[\\s\\-\\u2010-\\u2015]*01\\b",
+    "form": "DRC-01",
+    "act": "CGST Act, 2017",
+    "section": "73",
+    "description": "show cause notice",
+    "verified": false
+  },
+  {
+    "pattern": "\\bDRC[\\s\\-\\u2010-\\u2015]*01\\b",
+    "form": "DRC-01",
+    "act": "CGST Act, 2017",
+    "section": "74",
+    "description": "show cause notice",
+    "verified": false
+  },
+  {
+    "pattern": "\\bDRC[\\s\\-\\u2010-\\u2015]*01\\b",
+    "form": "DRC-01",
+    "act": "CGST Act, 2017",
+    "section": "74A",
+    "description": "show cause notice",
+    "verified": false
+  }
+]

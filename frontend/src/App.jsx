@@ -15,6 +15,7 @@ import ItcCheck from './pages/ItcCheck';
 import Deadlines from './pages/Deadlines';
 import AskData from './pages/AskData';
 import Advisory from './pages/Advisory';
+import NoticeReply from './pages/NoticeReply';
 import Drafts from './pages/Drafts';
 import AuditLog from './pages/AuditLog';
 import ReviewApprove from './pages/ReviewApprove';
@@ -71,6 +72,7 @@ function App() {
           <Route path="deadlines" element={<Deadlines />} />
           <Route path="ask-data" element={<AskData />} />
           <Route path="advisory" element={<Advisory />} />
+          <Route path="notice-reply" element={<NoticeReply />} />
           <Route path="drafts" element={<Drafts />} />
           <Route path="approve" element={<ReviewApprove />} />
           <Route path="audit" element={<AuditLog />} />
