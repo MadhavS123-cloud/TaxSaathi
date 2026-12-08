@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion, useInView } from 'framer-motion';
 import { Mic, Scale } from 'lucide-react';
 import StillLife from './StillLife';
+import FeatureWalkthrough from './AdditionalFeatures';
 import BrandLogo from '../ui/BrandLogo';
 import { CountUp, GoldLine, Item, Reveal, Stagger, ease, useCalm } from './motion';
 
@@ -49,7 +50,7 @@ function Nav() {
         <nav className="hidden items-center gap-8 md:flex">
           {[
             ['desk', 'The desk'],
-            ['method', 'Method'],
+            ['method', 'Workflow'],
             ['practice', 'Practice'],
           ].map(([id, label]) => (
             <a
@@ -479,16 +480,16 @@ function AuditSection() {
 
 function MethodSection() {
   const steps = [
-    ['01', 'Upload', 'Invoices and the bank statement enter the case.'],
-    ['02', 'Reconcile', 'Rules pair what they can. Exceptions remain.'],
-    ['03', 'Review', 'A junior hears the ledger and reads the draft.'],
-    ['04', 'Approve', 'A CA signs the match, or sends it back.'],
+    ['01', 'Upload', 'Use document extraction to turn invoices into fields and check them beside the scan.'],
+    ['02', 'Reconcile', 'Use ledger reconciliation to match invoices against bank entries, and ITC Check to compare the purchase register with GSTR-2B.'],
+    ['03', 'Investigate', 'Check compliance deadlines, use Ask your data for case details, and review statutory citations when you need to verify an answer.'],
+    ['04', 'Draft and approve', 'Use the notice reply drafter or client communication tools to prepare a reply. A CA reviews and approves the draft.'],
   ];
   return (
     <section id="method" className="mx-auto max-w-6xl scroll-mt-24 px-6 py-32 md:py-40">
       <Reveal>
-        <Eyebrow>Method</Eyebrow>
-        <h2 className="font-serif text-4xl font-light md:text-5xl" style={{ color: cream }}>Four quiet steps.</h2>
+        <Eyebrow>Workflow</Eyebrow>
+        <h2 className="font-serif text-4xl font-light md:text-5xl" style={{ color: cream }}>From upload to CA approval.</h2>
       </Reveal>
       <div className="relative mt-16">
         <GoldLine className="absolute left-0 right-0 top-3 hidden md:block" />
@@ -504,51 +505,9 @@ function MethodSection() {
           ))}
         </Stagger>
       </div>
-    </section>
-  );
-}
-
-function PracticeSection() {
-  const calm = useCalm();
-  return (
-    <section id="practice" className="mx-auto max-w-6xl scroll-mt-24 px-6 py-32 md:py-40">
-      <div className="grid items-stretch gap-16 md:grid-cols-[1.3fr_0.7fr]">
-        <motion.blockquote
-          className="border-l pl-8"
-          style={{ borderColor: gold }}
-          initial={calm ? false : { opacity: 0, x: -36 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, margin: '-10% 0px' }}
-          transition={{ duration: calm ? 0 : 0.9, ease }}
-        >
-          <p className="font-serif text-3xl font-light leading-snug md:text-4xl" style={{ color: cream }}>
-            “Before TaxSaathi, our associates spent three weeks just typing GST line items to the ledger. Now, the system highlights the 2% of exceptions, and we spend our time actually advising the client on resolving them.”
-          </p>
-          <footer className="mt-8 text-sm" style={{ color: muted }}>
-            — Senior Associate, Mid-sized GST Advisory Practice
-          </footer>
-        </motion.blockquote>
-        <div className="flex flex-col justify-center gap-10">
-          <GoldLine className="md:hidden" />
-          <div>
-            <p className="font-serif text-6xl font-light" style={{ color: cream }}>
-              <CountUp to={3} /> <span className="text-3xl">Weeks</span>
-            </p>
-            <p className="mt-3 max-w-xs text-sm leading-relaxed" style={{ color: muted }}>
-              Average time saved per statutory audit engagement during reconciliation.
-            </p>
-          </div>
-          <GoldLine />
-          <div>
-            <p className="font-serif text-6xl font-light" style={{ color: cream }}>
-              <CountUp to={98} suffix="%" />
-            </p>
-            <p className="mt-3 max-w-xs text-sm leading-relaxed" style={{ color: muted }}>
-              Reduction in manual data entry errors across all invoice extractions.
-            </p>
-          </div>
-        </div>
-      </div>
+      <p className="mt-8 text-sm leading-relaxed" style={{ color: muted }}>
+        Use Practice view throughout the month to see the estimated time and cost savings and the assumptions behind them.
+      </p>
     </section>
   );
 }
@@ -595,12 +554,16 @@ export default function QuietLanding() {
         <TrustBar />
         <DocumentSection />
         <ReconciliationSection />
+        <FeatureWalkthrough feature="itc" />
         <VoiceSection />
         <AdvisorySection />
+        <FeatureWalkthrough feature="ask" />
+        <FeatureWalkthrough feature="notice" />
         <DraftSection />
         <AuditSection />
+        <FeatureWalkthrough feature="deadlines" />
         <MethodSection />
-        <PracticeSection />
+        <FeatureWalkthrough feature="practice" />
         <Close />
       </main>
     </div>

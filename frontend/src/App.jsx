@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import AppLayout from './components/layout/AppLayout';
 import CustomCursor from './components/ui/CustomCursor';
 import { ensureAccessToken, isAuthenticated } from './lib/api';
 
-import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import Cases from './pages/Cases';
@@ -20,6 +19,8 @@ import Drafts from './pages/Drafts';
 import AuditLog from './pages/AuditLog';
 import ReviewApprove from './pages/ReviewApprove';
 import NotFoundPage, { DeskNotFound } from './pages/NotFoundPage';
+
+const Landing = lazy(() => import('./pages/LandingPage'));
 
 /**
  * ProtectedRoute — guards all /app/* routes.
@@ -49,7 +50,14 @@ function App() {
     <BrowserRouter>
       <CustomCursor />
       <Routes>
-        <Route path="/" element={<LandingPage />} />
+        <Route
+          path="/"
+          element={
+            <Suspense fallback={null}>
+              <Landing />
+            </Suspense>
+          }
+        />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/dashboard" element={<Navigate to="/app/dashboard" replace />} />
 
