@@ -97,13 +97,6 @@ Interactive popup form for creating new audit client engagements.
 
 ---
 
-### `src/components/dashboard/ActivityFeed.jsx`
-Audit Activity Log Widget.
-- Maps activity event types (`upload`, `exception`, `match`, `message`, `report`) to Lucide icons.
-- Displays empty state prompt when no activities exist.
-
----
-
 ### `src/pages/UploadPage.jsx`
 Document Upload & Ingestion Queue page.
 - **`files` Queue State**: Manages list of uploaded files, their ingestion statuses (`processing`, `matched`, `exception`), confidence scores, and extracted JSON payloads.
@@ -191,6 +184,5 @@ Extracted Field Editing & Verification Panel.
 | **`MetricCard`** | `src/components/ui/MetricCard.jsx` | Display card for numerical metrics with mono typography and sub-labels. |
 | **`DataTable`** | `src/components/ui/DataTable.jsx` | Reusable data table with custom column cell formatting and empty state support. |
 | **`StatusTag`** | `src/components/ui/StatusTag.jsx` | Color-coded status badge (`matched` / forest green, `pending` / amber, `exception` / rust red). |
-| **`ConfidenceBar`** | `src/components/ui/ConfidenceBar.jsx` | OCR confidence percentage indicator bar. |
 | **`Sidebar`** | `src/components/layout/Sidebar.jsx` | Fixed left navigation bar with module links. |
 | **`Topbar`** | `src/components/layout/Topbar.jsx` | Top header bar showing firm name, active module context, and engine status. |
