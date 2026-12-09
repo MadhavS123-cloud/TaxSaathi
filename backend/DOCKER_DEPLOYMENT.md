@@ -89,7 +89,7 @@ services:
 
 Set these in Render Dashboard:
 
-1. **DATABASE_URL**: Your Neon PostgreSQL connection string (falls back to SQLite if omitted)
+1. **DATABASE_URL**: PostgreSQL on the server, for example `postgresql://taxsaathi:PASSWORD@127.0.0.1:5432/taxsaathi`. See `docs/VULTR_DATABASE.md`. If this is unset and `ENV=development`, the API uses SQLite.
 2. **GROQ_API_KEY**: Your Groq API key
 3. **FRONTEND_URL** (optional): Your frontend deployment URL
 4. **BREVO_API_KEY**: Brevo transactional API key (client notes are sent over HTTPS)
@@ -127,8 +127,8 @@ Set these in Render Dashboard:
 
 ### Database Connection Fails
 
-- Check `DATABASE_URL` in `.env`
-- Ensure Neon allows connections from your IP (or has 0.0.0.0/0 allowed)
+- Check `DATABASE_URL` in `.env` and that PostgreSQL is running
+- Inside a container, `127.0.0.1` is the container. Use `--network host`, or the API cannot reach PostgreSQL on the host. Do not open port 5432 to the internet.
 - Test connection:
   ```bash
   docker exec taxsaathi-backend python -c "from db.session import SessionLocal; db = SessionLocal(); db.execute('SELECT 1'); print('✅ Connected')"
