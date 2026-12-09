@@ -15,7 +15,6 @@ alembic==1.14.1
 PyJWT==2.10.1
 
 # Google AI APIs
-google-generativeai==0.8.6
 google-genai==2.25.0
 
 # Groq AI APIs
@@ -70,8 +69,6 @@ flatbuffers==25.12.19
 frozenlist==1.8.0
 fsspec==2026.7.0
 google-api-core==2.23.0
-google-api-python-client==2.200.0
-google-ai-generativelanguage==0.6.15
 google-auth==2.58.0
 google-auth-httplib2==0.4.2
 googleapis-common-protos==1.75.0
