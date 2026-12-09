@@ -4,11 +4,13 @@ alembic/env.py — Alembic migration environment.
 DATABASE_URL is read from the environment (never from alembic.ini) so that
 no credentials are stored in version control.
 
-On Render, the pre-deploy command is:
-    cd backend && alembic upgrade head
+On the Vultr server, from backend/:
 
-Alembic connects, runs any pending migrations, then the app starts via
-Uvicorn. This means the owner columns exist before the first request lands.
+    alembic upgrade head
+
+The API also runs Base.metadata.create_all on startup, which creates any
+table the models define. Run alembic as well so alembic_version matches
+this code. Use the same DATABASE_URL for Alembic, the data copy, and the API.
 """
 import os
 import sys

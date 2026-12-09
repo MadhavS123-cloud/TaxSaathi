@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from db.session import engine, Base, SessionLocal
+import db.models  # noqa: F401  (register tables before create_all)
 from routes.auth import router as auth_router
 from routes.clients import router as clients_router
 from routes.cases import router as cases_router
@@ -98,8 +99,10 @@ app.include_router(draft_router)
 app.include_router(communication_router)
 app.include_router(voice_router)
 
-# Auto-create tables on startup
+# Create any missing table. Alembic upgrades additive changes and records
+# the schema version; run `alembic upgrade head` as well.
 Base.metadata.create_all(bind=engine)
+logger.info("Database schema is ready (%s).", engine.dialect.name)
 
 # Ensure upload directory exists
 _this_dir = os.path.dirname(os.path.abspath(__file__))
@@ -133,6 +136,7 @@ def health():
     return {
         "status": "ok" if db_ok else "error",
         "db": db_ok,
+        "database": engine.dialect.name,
         "groq_key_present": groq_key,
         "gemini_key_present": gemini_key,
         "chroma_loaded": chroma_loaded,

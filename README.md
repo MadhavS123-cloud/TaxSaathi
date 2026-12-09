@@ -11,7 +11,7 @@ A file-by-file guide is [docs/ARCHITECTURE_AND_FUNCTIONS.md](docs/ARCHITECTURE_A
 - **Frontend:** React 19, Vite, React Router, Tailwind CSS v4, Lucide
 - **Backend:** FastAPI, Pydantic, Uvicorn (Python 3.13+)
 - **Auth:** Email and password, JWT. The first account in a firm is the admin.
-- **Database:** SQLite at `data/app.db` when `DATABASE_URL` is empty. PostgreSQL when it is set.
+- **Database:** PostgreSQL on the Vultr server (`DATABASE_URL`). Local development uses SQLite at `data/app.db` when `DATABASE_URL` is empty. Install, backups, and the Neon copy are in [docs/VULTR_DATABASE.md](docs/VULTR_DATABASE.md).
 - **Invoice reading:** Groq vision (`GROQ_MODEL_EXTRACT`, default `qwen/qwen3.8-27b`) when `GROQ_API_KEY` is set. Gemini is the fallback.
 - **Tax answers:** Groq (`GROQ_MODEL_ADVISORY`, default `openai/gpt-oss-20b`) over a Chroma index of the Income Tax Act 2025, the CGST Act, and the IGST Act. If those sections are not retrieved, TaxSaathi says the corpus does not contain the answer.
 
@@ -70,7 +70,7 @@ GROQ_MODEL_EXTRACT=qwen/qwen3.8-27b
 GROQ_MODEL_ADVISORY=openai/gpt-oss-20b
 ```
 
-`GEMINI_API_KEY` is optional. Leave `DATABASE_URL` empty to use SQLite.
+`GEMINI_API_KEY` is optional. Leave `DATABASE_URL` empty to use SQLite on your own machine. The Vultr server uses PostgreSQL; follow [docs/VULTR_DATABASE.md](docs/VULTR_DATABASE.md).
 
 ```bash
 python -m uvicorn main:app --host 127.0.0.1 --port 8000 --reload
@@ -96,3 +96,20 @@ From `backend`, with the virtualenv active:
 ```bash
 python -m pytest tests/test_reconciliation.py tests/test_recon_counts.py -q
 ```
+
+## Database on the Vultr server
+
+The API reads and writes PostgreSQL through `DATABASE_URL`. Setup on Ubuntu, where the files live on disk, backups, and the one-time copy from Neon are in [docs/VULTR_DATABASE.md](docs/VULTR_DATABASE.md).
+
+On the server, after PostgreSQL is installed and `DATABASE_URL` points at `127.0.0.1`:
+
+```bash
+cd backend
+python -c "import main; print('tables created')"
+alembic upgrade head
+export NEON_DATABASE_URL='postgresql://USER:PASSWORD@HOST.neon.tech/neondb?sslmode=require'
+python scripts/migrate_neon_to_postgres.py --dry-run
+python scripts/migrate_neon_to_postgres.py
+```
+
+Stop the API before the copy. The script upserts by primary key, so running it again does not duplicate rows.
